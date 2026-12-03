@@ -20,15 +20,16 @@ public class ScheduleUserEntity {
     private Long userId;
     private String userName;
     private String email;
-    //private String password; lV3 구현 예정
+    private String password;
     @CreatedDate
     private LocalDateTime createdAt;
     @LastModifiedDate
     private LocalDateTime modifiedAt;
 
-    public ScheduleUserEntity(String userName, String email) {
+    public ScheduleUserEntity(String userName, String email , String password) {
         this.userName = userName;
         this.email = email;
+        this.password = password;
     }
 
     public void updateUser(String userName , String email){

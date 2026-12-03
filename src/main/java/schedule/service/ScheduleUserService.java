@@ -19,9 +19,17 @@ public class ScheduleUserService {
     // 유저생성
     @Transactional
     public UserCreateResponseDto createUser(UserCreateRequestDto request) {
+
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new IllegalArgumentException("비밀번호를 입력하세요.");
+        }
+        if(request.getPassword().length() < 8){
+            throw new IllegalArgumentException("비밀번호는 8글자 이상입니다.");
+        }
         ScheduleUserEntity scheduleUserEntity = new ScheduleUserEntity(
                 request.getUserName(),
-                request.getEmail()
+                request.getEmail(),
+                request.getPassword()
         );
         ScheduleUserEntity savedUserEntity = scheduleUserRepository.save(scheduleUserEntity);
         return new  UserCreateResponseDto(
