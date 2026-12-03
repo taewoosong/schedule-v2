@@ -1,4 +1,4 @@
-package schedule.Entity;
+package schedule.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -18,7 +18,6 @@ public class ScheduleUserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
-    private String userName;
     private String email;
     private String password;
     @CreatedDate
