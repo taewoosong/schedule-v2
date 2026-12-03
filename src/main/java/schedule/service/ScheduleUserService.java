@@ -77,4 +77,12 @@ public class ScheduleUserService {
                 users.getModifiedAt()
         );
     }
+
+    @Transactional
+    public void deleteUser(Long userId){
+        ScheduleUserEntity users = scheduleUserRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("없는 유저 입니다."));
+
+        scheduleUserRepository.deleteById(userId);
+    }
 }

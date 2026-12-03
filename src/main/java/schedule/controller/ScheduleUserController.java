@@ -37,4 +37,10 @@ public class ScheduleUserController {
         UserUpdateResponseDto userUpdateResponseDto = scheduleUserService.updateUser(userId, request);
         return ResponseEntity.status(HttpStatus.OK).body(userUpdateResponseDto);
     }
+
+    @DeleteMapping("/users/{userId}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
+        scheduleUserService.deleteUser(userId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
 }
