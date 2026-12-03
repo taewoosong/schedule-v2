@@ -18,10 +18,16 @@ public class ScheduleUserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
+    private String userName;
     private String email;
-    private String password;
+    //private String password; lV3 구현 예정
     @CreatedDate
     private LocalDateTime createdAt;
     @LastModifiedDate
     private LocalDateTime modifiedAt;
+
+    public ScheduleUserEntity(String userName, String email) {
+        this.userName = userName;
+        this.email = email;
+    }
 }
