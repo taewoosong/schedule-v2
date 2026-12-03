@@ -5,7 +5,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import schedule.dto.*;
 import schedule.entity.ScheduleEntity;
+import schedule.entity.ScheduleUserEntity;
 import schedule.repository.ScheduleRepository;
+import schedule.repository.ScheduleUserRepository;
 
 import java.util.List;
 
@@ -13,13 +15,17 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
+    private final ScheduleUserRepository scheduleUserRepository;
 
     // 일정생성
     @Transactional
     public ScheduleCreateResponseDto createSchedule(ScheduleCreateRequestDto request) {
 
+        ScheduleUserEntity users = scheduleUserRepository.findById(request.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("없는 유저 입니다."));
+
         ScheduleEntity scheduleEntity = new ScheduleEntity(
-                request.getUserName(),
+                users,
                 request.getTitle(),
                 request.getContent(),
                 request.getPassword()
@@ -27,7 +33,7 @@ public class ScheduleService {
         ScheduleEntity savedScheduleEntity = scheduleRepository.save(scheduleEntity);
         return  new ScheduleCreateResponseDto(
                 savedScheduleEntity.getId(),
-                savedScheduleEntity.getUserName(),
+                savedScheduleEntity.getUser().getUserId(),
                 savedScheduleEntity.getTitle(),
                 savedScheduleEntity.getContent(),
                 savedScheduleEntity.getCreatedAt(),
@@ -43,7 +49,7 @@ public class ScheduleService {
                 .map(scheduleEntity -> new ScheduleReadResponseDto
                         (
                         scheduleEntity.getId(),
-                        scheduleEntity.getUserName(),
+                        scheduleEntity.getUser().getUserId(),
                         scheduleEntity.getTitle(),
                         scheduleEntity.getContent(),
                         scheduleEntity.getCreatedAt(),
@@ -61,7 +67,7 @@ public class ScheduleService {
 
         return new ScheduleReadResponseDto(
                 schedule.getId(),
-                schedule.getUserName(),
+                schedule.getUser().getUserId(),
                 schedule.getTitle(),
                 schedule.getContent(),
                 schedule.getCreatedAt(),
@@ -82,7 +88,7 @@ public class ScheduleService {
         schedule.scheduleUpdate(request.getTitle(),request.getContent());
         return new ScheduleUpdateResponseDto(
                 schedule.getId(),
-                schedule.getUserName(),
+                schedule.getUser().getUserId(),
                 schedule.getTitle(),
                 schedule.getContent(),
                 schedule.getCreatedAt(),

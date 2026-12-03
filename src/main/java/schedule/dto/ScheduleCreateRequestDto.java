@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 @Getter
 public class ScheduleCreateRequestDto {
-    private String userName;
+    private Long userId;
     private String title;
     private String content;
     private String password;

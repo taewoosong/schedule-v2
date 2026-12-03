@@ -38,6 +38,5 @@ public class ScheduleUserEntity {
         if(email != null){
             this.email = email;
         }
-
     }
 }

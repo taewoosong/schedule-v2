@@ -18,7 +18,6 @@ public class ScheduleEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String userName;
     private String title;
     private String content;
     private String password;
@@ -27,14 +26,8 @@ public class ScheduleEntity {
     @LastModifiedDate
     private LocalDateTime modifiedAt;
 
-    public ScheduleEntity(String userName, String title, String content){
-        this.userName = userName;
-        this.title = title;
-        this.content = content;
-    }
-
-    public ScheduleEntity(String userName, String title, String content, String password) {
-        this.userName = userName;
+    public ScheduleEntity(ScheduleUserEntity user, String title, String content, String password) {
+        this.user = user;
         this.title = title;
         this.content = content;
         this.password = password;
@@ -48,4 +41,8 @@ public class ScheduleEntity {
             this.content = content;
         }
     }
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private ScheduleUserEntity user;
 }
