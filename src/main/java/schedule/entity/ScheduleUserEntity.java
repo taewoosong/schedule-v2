@@ -30,4 +30,14 @@ public class ScheduleUserEntity {
         this.userName = userName;
         this.email = email;
     }
+
+    public void updateUser(String userName , String email){
+        if(userName != null){
+            this.userName = userName;
+        }
+        if(email != null){
+            this.email = email;
+        }
+
+    }
 }

@@ -3,9 +3,7 @@ package schedule.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import schedule.dto.UserCreateRequestDto;
-import schedule.dto.UserCreateResponseDto;
-import schedule.dto.UserReadResponseDto;
+import schedule.dto.*;
 import schedule.entity.ScheduleUserEntity;
 import schedule.repository.ScheduleUserRepository;
 
@@ -62,5 +60,21 @@ public class ScheduleUserService {
                 users.getModifiedAt()
         );
         return dto;
+    }
+
+    // 유저 정보수정
+    @Transactional
+    public UserUpdateResponseDto updateUser(Long userId, UserUpdateRequestDto request){
+        ScheduleUserEntity users = scheduleUserRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("없는 유저 입니다."));
+
+        users.updateUser(request.getUserName(), request.getEmail());
+        return new UserUpdateResponseDto(
+                users.getUserId(),
+                users.getUserName(),
+                users.getEmail(),
+                users.getCreatedAt(),
+                users.getModifiedAt()
+        );
     }
 }

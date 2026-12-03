@@ -4,9 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import schedule.dto.UserCreateRequestDto;
-import schedule.dto.UserCreateResponseDto;
-import schedule.dto.UserReadResponseDto;
+import schedule.dto.*;
 import schedule.service.ScheduleUserService;
 
 import java.util.List;
@@ -32,5 +30,11 @@ public class ScheduleUserController {
     public ResponseEntity<UserReadResponseDto> getOneUser(@PathVariable Long userId) {
         UserReadResponseDto userReadResponseDto = scheduleUserService.findOneUser(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userReadResponseDto);
+    }
+
+    @PatchMapping("/users/{userId}")
+    public ResponseEntity<UserUpdateResponseDto> updateUser(@PathVariable Long userId, @RequestBody UserUpdateRequestDto request) {
+        UserUpdateResponseDto userUpdateResponseDto = scheduleUserService.updateUser(userId, request);
+        return ResponseEntity.status(HttpStatus.OK).body(userUpdateResponseDto);
     }
 }
