@@ -1,5 +1,6 @@
 package schedule.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/auth/login")
-    public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto request, HttpSession session){
+    public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginRequestDto request, HttpSession session){
         LoginResponseDto loginResponseDto = authService.login(request);
         SessionUser sessionUser = new SessionUser(loginResponseDto.getUserId());
         session.setAttribute("loginUser",sessionUser);

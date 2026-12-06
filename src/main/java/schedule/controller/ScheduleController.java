@@ -1,6 +1,7 @@
 package schedule.controller;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class ScheduleController {
     // 일정생성
     @PostMapping("/schedules")
     public ResponseEntity<ScheduleCreateResponseDto> createSchedule(
-            @RequestBody ScheduleCreateRequestDto request,
+            @Valid @RequestBody ScheduleCreateRequestDto request,
             @SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser) {
         if(sessionUser == null){
             throw new IllegalArgumentException("sessionUser is null");
@@ -52,7 +53,7 @@ public class ScheduleController {
     // 일정수정
     @PatchMapping("/schedules/{id}")
     public ResponseEntity<ScheduleUpdateResponseDto> updateSchedule(@PathVariable Long id,
-                                                                    @RequestBody ScheduleUpdateRequestDto request ,
+                                                                    @Valid @RequestBody ScheduleUpdateRequestDto request ,
                                                                     @SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
         if(sessionUser == null){
             throw new IllegalArgumentException("sessionUser is null");
@@ -64,7 +65,7 @@ public class ScheduleController {
     // 일정삭제
     @DeleteMapping("/schedules/{id}")
     public ResponseEntity<Void> deleteSchedule(@PathVariable Long id,
-                                               @RequestBody ScheduleDeleteRequestDto request,
+                                               @Valid @RequestBody ScheduleDeleteRequestDto request,
                                                @SessionAttribute(name="loginUser",required = false) SessionUser sessionUser){
         if(sessionUser == null){
             throw new IllegalArgumentException("sessionUser is null");

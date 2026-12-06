@@ -42,7 +42,7 @@ public class ScheduleUserController {
     }
 
     @PatchMapping("/users/{userId}")
-    public ResponseEntity<UserUpdateResponseDto> updateUser(@PathVariable Long userId, @RequestBody UserUpdateRequestDto request,
+    public ResponseEntity<UserUpdateResponseDto> updateUser(@PathVariable Long userId, @Valid @RequestBody UserUpdateRequestDto request,
                                                             @SessionAttribute(name ="loginUser",required = false) SessionUser sessionUser) {
         if(sessionUser == null){
             throw new IllegalArgumentException("sessionUser is null");
