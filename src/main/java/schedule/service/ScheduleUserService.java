@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import schedule.config.PasswordEncoder;
 import schedule.dto.*;
 import schedule.entity.Schedule;
 import schedule.entity.User;
@@ -18,6 +19,7 @@ import java.util.List;
 public class ScheduleUserService {
     private final ScheduleUserRepository scheduleUserRepository;
     private final ScheduleRepository scheduleRepository;
+    private final PasswordEncoder passwordEncoder;
 
 
     // 유저생성
@@ -29,7 +31,7 @@ public class ScheduleUserService {
         User user = new User(
                 request.getUserName(),
                 request.getEmail(),
-                request.getPassword()
+                passwordEncoder.encode(request.getPassword())
         );
         User savedUserEntity = scheduleUserRepository.save(user);
         return new  UserCreateResponseDto(
@@ -78,7 +80,7 @@ public class ScheduleUserService {
         if(!userId.equals(loginUserId)){
             throw new ServiceException(HttpStatus.FORBIDDEN,"수정 권한이 없습니다.");
         }
-        if(!request.getCurrentPassword().equals(users.getPassword())){
+        if(!passwordEncoder.matches(request.getCurrentPassword(), users.getPassword())){
             throw new ServiceException(HttpStatus.FORBIDDEN,"비밀번호가 틀렸습니다.");
         }
         if(scheduleUserRepository.existsByEmailAndUserIdNot(request.getEmail(), loginUserId)){

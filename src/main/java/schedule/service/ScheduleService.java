@@ -4,13 +4,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import schedule.config.PasswordEncoder;
 import schedule.dto.*;
 import schedule.entity.Schedule;
 import schedule.entity.User;
 import schedule.exception.ServiceException;
 import schedule.repository.ScheduleRepository;
 import schedule.repository.ScheduleUserRepository;
-import schedule.session.SessionUser;
 
 import java.util.List;
 
@@ -19,6 +19,7 @@ import java.util.List;
 public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
     private final ScheduleUserRepository scheduleUserRepository;
+    private final PasswordEncoder passwordEncoder;
 
     // 일정생성
     @Transactional
@@ -31,7 +32,7 @@ public class ScheduleService {
                 users,
                 request.getTitle(),
                 request.getContent(),
-                request.getPassword()
+                passwordEncoder.encode(request.getPassword())
         );
         Schedule savedSchedule = scheduleRepository.save(schedule);
         return  new ScheduleCreateResponseDto(
@@ -95,7 +96,7 @@ public class ScheduleService {
             throw new ServiceException(HttpStatus.FORBIDDEN,"수정 권한이 없습니다.");
         }
 
-        if(!request.getPassword().equals(schedule.getPassword())){
+        if(!passwordEncoder.matches(request.getPassword(), schedule.getPassword())){
             throw new ServiceException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
         }
 
@@ -121,7 +122,7 @@ public class ScheduleService {
             throw new ServiceException(HttpStatus.FORBIDDEN,"삭제 권한이 없습니다.");
         }
 
-        if(!request.getPassword().equals(schedule.getPassword())){
+        if(!passwordEncoder.matches(request.getPassword(), schedule.getPassword())){
             throw new ServiceException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
         }
         scheduleRepository.deleteById(id);
