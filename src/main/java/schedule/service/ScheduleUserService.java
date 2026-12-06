@@ -1,11 +1,13 @@
 package schedule.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import schedule.dto.*;
 import schedule.entity.Schedule;
 import schedule.entity.User;
+import schedule.exception.ServiceException;
 import schedule.repository.ScheduleRepository;
 import schedule.repository.ScheduleUserRepository;
 
@@ -22,7 +24,7 @@ public class ScheduleUserService {
     @Transactional
     public UserCreateResponseDto createUser(UserCreateRequestDto request) {
         if(scheduleUserRepository.existsByEmail(request.getEmail())){
-            throw new IllegalArgumentException("중복된 이메일입니다.");
+            throw new ServiceException(HttpStatus.CONFLICT, "중복된 이메일입니다.");
         }
         User user = new User(
                 request.getUserName(),
@@ -57,7 +59,7 @@ public class ScheduleUserService {
     @Transactional(readOnly = true)
     public UserReadResponseDto findOneUser(Long userId){
         User users = scheduleUserRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("없는 유저입니다."));
+                .orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND,"없는 유저입니다."));
 
         UserReadResponseDto dto = new UserReadResponseDto(
                 users.getUserId(),
@@ -72,15 +74,15 @@ public class ScheduleUserService {
     @Transactional
     public UserUpdateResponseDto updateUser(Long userId,UserUpdateRequestDto request, Long loginUserId){
         User users = scheduleUserRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("없는 유저 입니다."));
-        if(scheduleUserRepository.existsByEmailAndUserIdNot(request.getEmail(), loginUserId)){
-            throw new IllegalArgumentException("중복된 이메일입니다.");
-        }
+                .orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND,"없는 유저입니다."));
         if(!userId.equals(loginUserId)){
-            throw new IllegalArgumentException("수정 권한이 없습니다.");
+            throw new ServiceException(HttpStatus.FORBIDDEN,"수정 권한이 없습니다.");
         }
         if(!request.getCurrentPassword().equals(users.getPassword())){
-            throw new IllegalArgumentException("비밀번호가 틀렸습니다.");
+            throw new ServiceException(HttpStatus.FORBIDDEN,"비밀번호가 틀렸습니다.");
+        }
+        if(scheduleUserRepository.existsByEmailAndUserIdNot(request.getEmail(), loginUserId)){
+            throw new ServiceException(HttpStatus.CONFLICT, "중복된 이메일입니다.");
         }
 
             users.updateUser(request.getUserName(), request.getEmail());
@@ -96,9 +98,9 @@ public class ScheduleUserService {
     @Transactional
     public void deleteUser(Long userId, Long loginUserId){
         User users = scheduleUserRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("없는 유저 입니다."));
+                .orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND,"없는 유저입니다."));
         if(!userId.equals(loginUserId)){
-            throw new IllegalArgumentException("삭제 권한이 없습니다.");
+            throw new ServiceException(HttpStatus.FORBIDDEN,"삭제 권한이 없습니다.");
         }
         List<Schedule> deleteUsersContent = scheduleRepository.findByUser_UserId(userId);
         scheduleRepository.deleteAll(deleteUsersContent);

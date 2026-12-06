@@ -1,11 +1,13 @@
 package schedule.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import schedule.dto.*;
 import schedule.entity.Schedule;
 import schedule.entity.User;
+import schedule.exception.ServiceException;
 import schedule.repository.ScheduleRepository;
 import schedule.repository.ScheduleUserRepository;
 import schedule.session.SessionUser;
@@ -23,7 +25,7 @@ public class ScheduleService {
     public ScheduleCreateResponseDto createSchedule(ScheduleCreateRequestDto request, Long userId) {
 
         User users = scheduleUserRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("없는 유저 입니다."));
+                .orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND,"없는 유저 입니다."));
 
         Schedule schedule = new Schedule(
                 users,
@@ -65,10 +67,10 @@ public class ScheduleService {
     @Transactional(readOnly = true)
     public ScheduleReadResponseDto findScheduleById(Long userId, Long id) {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
-                () -> new IllegalStateException("없는 일정입니다."));
+                () -> new ServiceException(HttpStatus.NOT_FOUND,"없는 일정입니다."));
 
         if(!userId.equals(schedule.getUser().getUserId())){
-            throw new IllegalArgumentException("조회 권한이 없습니다.");
+            throw new ServiceException(HttpStatus.FORBIDDEN,"조회 권한이 없습니다.");
         }
 
         return new ScheduleReadResponseDto(
@@ -87,14 +89,14 @@ public class ScheduleService {
 
 
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
-                () -> new IllegalStateException("없는 일정입니다."));
+                () -> new ServiceException(HttpStatus.NOT_FOUND,"없는 일정입니다."));
 
         if(!userId.equals(schedule.getUser().getUserId())){
-            throw new IllegalArgumentException("수정 권한이 없습니다.");
+            throw new ServiceException(HttpStatus.FORBIDDEN,"수정 권한이 없습니다.");
         }
 
         if(!request.getPassword().equals(schedule.getPassword())){
-            throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
+            throw new ServiceException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
         }
 
         schedule.scheduleUpdate(request.getTitle(),request.getContent());
@@ -113,14 +115,14 @@ public class ScheduleService {
     public void deleteScheduleById(ScheduleDeleteRequestDto request , Long id, Long userId) {
 
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
-                () -> new IllegalStateException("없는 일정입니다."));
+                () -> new ServiceException(HttpStatus.NOT_FOUND,"없는 일정입니다."));
 
         if(!userId.equals(schedule.getUser().getUserId())){
-            throw new IllegalArgumentException("수정 권한이 없습니다.");
+            throw new ServiceException(HttpStatus.FORBIDDEN,"삭제 권한이 없습니다.");
         }
 
         if(!request.getPassword().equals(schedule.getPassword())){
-            throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
+            throw new ServiceException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
         }
         scheduleRepository.deleteById(id);
     }

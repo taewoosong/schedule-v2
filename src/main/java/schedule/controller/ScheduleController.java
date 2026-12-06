@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import schedule.dto.*;
+import schedule.exception.ServiceException;
 import schedule.service.ScheduleService;
 import schedule.session.SessionUser;
 
@@ -23,7 +24,7 @@ public class ScheduleController {
             @Valid @RequestBody ScheduleCreateRequestDto request,
             @SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser) {
         if(sessionUser == null){
-            throw new IllegalArgumentException("sessionUser is null");
+            throw new ServiceException(HttpStatus.UNAUTHORIZED,"로그인이 필요합니다.");
         }
 
         ScheduleCreateResponseDto scheduleCreateResponseDto = scheduleService.createSchedule(request, sessionUser.getUserId());
@@ -34,7 +35,7 @@ public class ScheduleController {
     @GetMapping("/schedules")
     public ResponseEntity<List<ScheduleReadResponseDto>> getAllSchedules(@SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
         if(sessionUser == null){
-            throw new IllegalArgumentException("sessionUser is null");
+            throw new ServiceException(HttpStatus.UNAUTHORIZED,"로그인이 필요합니다.");
         }
         List<ScheduleReadResponseDto> scheduleReadResponseDto = scheduleService.findAllSchedules(sessionUser.getUserId());
         return ResponseEntity.status(HttpStatus.OK).body(scheduleReadResponseDto);
@@ -44,7 +45,7 @@ public class ScheduleController {
     @GetMapping("/schedules/{id}")
     public ResponseEntity<ScheduleReadResponseDto> getOneSchedules(@PathVariable Long id ,@SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
         if(sessionUser == null){
-            throw new IllegalArgumentException("sessionUser is null");
+            throw new ServiceException(HttpStatus.UNAUTHORIZED,"로그인이 필요합니다.");
         }
         ScheduleReadResponseDto scheduleReadResponseDto = scheduleService.findScheduleById(sessionUser.getUserId(), id);
         return ResponseEntity.status(HttpStatus.OK).body(scheduleReadResponseDto);
@@ -56,7 +57,7 @@ public class ScheduleController {
                                                                     @Valid @RequestBody ScheduleUpdateRequestDto request ,
                                                                     @SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
         if(sessionUser == null){
-            throw new IllegalArgumentException("sessionUser is null");
+            throw new ServiceException(HttpStatus.UNAUTHORIZED,"로그인이 필요합니다.");
         }
         ScheduleUpdateResponseDto scheduleUpdateResponseDto = scheduleService.updateSchedule(request ,id ,sessionUser.getUserId());
         return ResponseEntity.status(HttpStatus.OK).body(scheduleUpdateResponseDto);
@@ -68,7 +69,7 @@ public class ScheduleController {
                                                @Valid @RequestBody ScheduleDeleteRequestDto request,
                                                @SessionAttribute(name="loginUser",required = false) SessionUser sessionUser){
         if(sessionUser == null){
-            throw new IllegalArgumentException("sessionUser is null");
+            throw new ServiceException(HttpStatus.UNAUTHORIZED,"로그인이 필요합니다.");
         }
         scheduleService.deleteScheduleById(request, id, sessionUser.getUserId());
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
