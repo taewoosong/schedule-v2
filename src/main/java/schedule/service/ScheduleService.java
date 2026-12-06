@@ -4,10 +4,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import schedule.dto.*;
-import schedule.entity.ScheduleEntity;
-import schedule.entity.ScheduleUserEntity;
+import schedule.entity.Schedule;
+import schedule.entity.User;
 import schedule.repository.ScheduleRepository;
 import schedule.repository.ScheduleUserRepository;
+import schedule.session.SessionUser;
 
 import java.util.List;
 
@@ -19,32 +20,33 @@ public class ScheduleService {
 
     // 일정생성
     @Transactional
-    public ScheduleCreateResponseDto createSchedule(ScheduleCreateRequestDto request) {
+    public ScheduleCreateResponseDto createSchedule(ScheduleCreateRequestDto request, Long userId) {
 
-        ScheduleUserEntity users = scheduleUserRepository.findById(request.getUserId())
+        User users = scheduleUserRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("없는 유저 입니다."));
 
-        ScheduleEntity scheduleEntity = new ScheduleEntity(
+        Schedule schedule = new Schedule(
                 users,
                 request.getTitle(),
                 request.getContent(),
                 request.getPassword()
         );
-        ScheduleEntity savedScheduleEntity = scheduleRepository.save(scheduleEntity);
+        Schedule savedSchedule = scheduleRepository.save(schedule);
         return  new ScheduleCreateResponseDto(
-                savedScheduleEntity.getId(),
-                savedScheduleEntity.getUser().getUserId(),
-                savedScheduleEntity.getTitle(),
-                savedScheduleEntity.getContent(),
-                savedScheduleEntity.getCreatedAt(),
-                savedScheduleEntity.getModifiedAt()
+                savedSchedule.getId(),
+                savedSchedule.getUser().getUserId(),
+                savedSchedule.getTitle(),
+                savedSchedule.getContent(),
+                savedSchedule.getCreatedAt(),
+                savedSchedule.getModifiedAt()
         );
     }
 
     // 전체조회
     @Transactional(readOnly = true)
-    public List<ScheduleReadResponseDto> findAllSchedules() {
-        List<ScheduleEntity> schedule = scheduleRepository.findAll();
+    public List<ScheduleReadResponseDto> findAllSchedules(Long userId) {
+        List<Schedule> schedule = scheduleRepository.findByUser_UserId(userId);
+
         List<ScheduleReadResponseDto> dtos = schedule.stream()
                 .map(scheduleEntity -> new ScheduleReadResponseDto
                         (
@@ -61,9 +63,13 @@ public class ScheduleService {
 
     // 단건조회
     @Transactional(readOnly = true)
-    public ScheduleReadResponseDto findScheduleById(Long id) {
-        ScheduleEntity schedule = scheduleRepository.findById(id).orElseThrow(
+    public ScheduleReadResponseDto findScheduleById(Long userId, Long id) {
+        Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("없는 일정입니다."));
+
+        if(!userId.equals(schedule.getUser().getUserId())){
+            throw new IllegalArgumentException("조회 권한이 없습니다.");
+        }
 
         return new ScheduleReadResponseDto(
                 schedule.getId(),
@@ -77,9 +83,15 @@ public class ScheduleService {
 
     // 일정 수정
     @Transactional
-    public ScheduleUpdateResponseDto updateSchedule(ScheduleUpdateRequestDto request, Long id) {
-        ScheduleEntity schedule = scheduleRepository.findById(id).orElseThrow(
+    public ScheduleUpdateResponseDto updateSchedule(ScheduleUpdateRequestDto request, Long id, Long userId) {
+
+
+        Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("없는 일정입니다."));
+
+        if(!userId.equals(schedule.getUser().getUserId())){
+            throw new IllegalArgumentException("수정 권한이 없습니다.");
+        }
 
         if(!request.getPassword().equals(schedule.getPassword())){
             throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
@@ -98,9 +110,14 @@ public class ScheduleService {
 
     // 일정 삭제
     @Transactional
-    public void deleteScheduleById(ScheduleDeleteRequestDto request , Long id) {
-        ScheduleEntity schedule = scheduleRepository.findById(id).orElseThrow(
+    public void deleteScheduleById(ScheduleDeleteRequestDto request , Long id, Long userId) {
+
+        Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("없는 일정입니다."));
+
+        if(!userId.equals(schedule.getUser().getUserId())){
+            throw new IllegalArgumentException("수정 권한이 없습니다.");
+        }
 
         if(!request.getPassword().equals(schedule.getPassword())){
             throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");

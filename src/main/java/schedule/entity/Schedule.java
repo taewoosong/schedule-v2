@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Table(name = "schedules")
 @NoArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-public class ScheduleEntity {
+public class Schedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -26,7 +26,7 @@ public class ScheduleEntity {
     @LastModifiedDate
     private LocalDateTime modifiedAt;
 
-    public ScheduleEntity(ScheduleUserEntity user, String title, String content, String password) {
+    public Schedule(User user, String title, String content, String password) {
         this.user = user;
         this.title = title;
         this.content = content;
@@ -44,5 +44,5 @@ public class ScheduleEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    private ScheduleUserEntity user;
+    private User user;
 }

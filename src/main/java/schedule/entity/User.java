@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Table(name = "users")
 @NoArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-public class ScheduleUserEntity {
+public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
@@ -26,7 +26,7 @@ public class ScheduleUserEntity {
     @LastModifiedDate
     private LocalDateTime modifiedAt;
 
-    public ScheduleUserEntity(String userName, String email , String password) {
+    public User(String userName, String email , String password) {
         this.userName = userName;
         this.email = email;
         this.password = password;

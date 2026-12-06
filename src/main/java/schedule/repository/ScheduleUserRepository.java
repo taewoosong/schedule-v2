@@ -1,7 +1,12 @@
 package schedule.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import schedule.entity.ScheduleUserEntity;
+import schedule.entity.User;
 
-public interface ScheduleUserRepository extends JpaRepository<ScheduleUserEntity, Long> {
+import java.util.Optional;
+
+public interface ScheduleUserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByEmail(String email);
+    boolean existsByEmail(String email);
+    boolean existsByEmailAndUserIdNot  (String email, Long userId);
 }

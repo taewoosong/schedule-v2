@@ -1,11 +1,13 @@
 package schedule.controller;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import schedule.dto.*;
 import schedule.service.ScheduleService;
+import schedule.session.SessionUser;
 
 import java.util.List;
 
@@ -16,36 +18,58 @@ public class ScheduleController {
 
     // 일정생성
     @PostMapping("/schedules")
-    public ResponseEntity<ScheduleCreateResponseDto> createSchedule(@RequestBody ScheduleCreateRequestDto request){
-        ScheduleCreateResponseDto scheduleCreateResponseDto = scheduleService.createSchedule(request);
+    public ResponseEntity<ScheduleCreateResponseDto> createSchedule(
+            @RequestBody ScheduleCreateRequestDto request,
+            @SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser) {
+        if(sessionUser == null){
+            throw new IllegalArgumentException("sessionUser is null");
+        }
+
+        ScheduleCreateResponseDto scheduleCreateResponseDto = scheduleService.createSchedule(request, sessionUser.getUserId());
         return ResponseEntity.status(HttpStatus.CREATED).body(scheduleCreateResponseDto);
     }
 
     // 전체조회
     @GetMapping("/schedules")
-    public ResponseEntity<List<ScheduleReadResponseDto>> getAllSchedules(){
-        List<ScheduleReadResponseDto> scheduleReadResponseDto = scheduleService.findAllSchedules();
+    public ResponseEntity<List<ScheduleReadResponseDto>> getAllSchedules(@SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
+        if(sessionUser == null){
+            throw new IllegalArgumentException("sessionUser is null");
+        }
+        List<ScheduleReadResponseDto> scheduleReadResponseDto = scheduleService.findAllSchedules(sessionUser.getUserId());
         return ResponseEntity.status(HttpStatus.OK).body(scheduleReadResponseDto);
     }
 
     // 단건조회
     @GetMapping("/schedules/{id}")
-    public ResponseEntity<ScheduleReadResponseDto> getOneSchedules(@PathVariable Long id){
-        ScheduleReadResponseDto scheduleReadResponseDto = scheduleService.findScheduleById(id);
+    public ResponseEntity<ScheduleReadResponseDto> getOneSchedules(@PathVariable Long id ,@SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
+        if(sessionUser == null){
+            throw new IllegalArgumentException("sessionUser is null");
+        }
+        ScheduleReadResponseDto scheduleReadResponseDto = scheduleService.findScheduleById(sessionUser.getUserId(), id);
         return ResponseEntity.status(HttpStatus.OK).body(scheduleReadResponseDto);
     }
 
     // 일정수정
     @PatchMapping("/schedules/{id}")
-    public ResponseEntity<ScheduleUpdateResponseDto> updateSchedule(@PathVariable Long id, @RequestBody ScheduleUpdateRequestDto request){
-        ScheduleUpdateResponseDto scheduleUpdateResponseDto = scheduleService.updateSchedule(request , id);
+    public ResponseEntity<ScheduleUpdateResponseDto> updateSchedule(@PathVariable Long id,
+                                                                    @RequestBody ScheduleUpdateRequestDto request ,
+                                                                    @SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
+        if(sessionUser == null){
+            throw new IllegalArgumentException("sessionUser is null");
+        }
+        ScheduleUpdateResponseDto scheduleUpdateResponseDto = scheduleService.updateSchedule(request ,id ,sessionUser.getUserId());
         return ResponseEntity.status(HttpStatus.OK).body(scheduleUpdateResponseDto);
     }
 
     // 일정삭제
     @DeleteMapping("/schedules/{id}")
-    public ResponseEntity<Void> deleteSchedule(@PathVariable Long id, @RequestBody ScheduleDeleteRequestDto request){
-        scheduleService.deleteScheduleById(request, id);
+    public ResponseEntity<Void> deleteSchedule(@PathVariable Long id,
+                                               @RequestBody ScheduleDeleteRequestDto request,
+                                               @SessionAttribute(name="loginUser",required = false) SessionUser sessionUser){
+        if(sessionUser == null){
+            throw new IllegalArgumentException("sessionUser is null");
+        }
+        scheduleService.deleteScheduleById(request, id, sessionUser.getUserId());
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

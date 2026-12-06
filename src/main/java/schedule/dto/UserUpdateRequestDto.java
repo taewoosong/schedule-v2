@@ -6,4 +6,5 @@ import lombok.Getter;
 public class UserUpdateRequestDto {
     private String userName;
     private String email;
+    private String currentPassword;
 }
