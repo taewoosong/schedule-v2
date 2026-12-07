@@ -1,6 +1,5 @@
 package schedule.controller;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -9,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import schedule.dto.CommentCreateRequestDto;
 import schedule.dto.CommentCreateResponseDto;
 import schedule.exception.ServiceException;
-import schedule.repository.CommentRepository;
 import schedule.service.CommentService;
 import schedule.session.SessionUser;
 

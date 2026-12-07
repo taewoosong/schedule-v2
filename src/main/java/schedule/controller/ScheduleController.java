@@ -1,6 +1,5 @@
 package schedule.controller;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -12,7 +11,6 @@ import schedule.exception.ServiceException;
 import schedule.service.ScheduleService;
 import schedule.session.SessionUser;
 
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor

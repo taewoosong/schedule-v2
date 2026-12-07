@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import schedule.dto.*;
 import schedule.exception.ServiceException;
 import schedule.service.ScheduleUserService;
@@ -59,5 +58,6 @@ public class ScheduleUserController {
         }
         scheduleUserService.deleteUser(userId, sessionUser.getUserId());
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+
     }
 }

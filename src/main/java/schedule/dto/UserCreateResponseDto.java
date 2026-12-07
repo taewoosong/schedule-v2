@@ -9,7 +9,6 @@ public class UserCreateResponseDto {
     private final Long userId;
     private final String userName;
     private final String email;
-    //private final String userPassword; LV3 에서 구현예정
     private final LocalDateTime createdAt;
     private final LocalDateTime modifiedAt;
 

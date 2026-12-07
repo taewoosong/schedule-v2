@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Getter
 public class CommentCreateRequestDto {
-    @Size(message = "내용은 최대 100자 입니다.", max = 50)
+    @Size(message = "댓글은 최대 50자 입니다.", max = 50)
     @NotBlank(message = "공백을 입력할 수 없습니다.")
     private String comment;
 }
