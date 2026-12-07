@@ -15,6 +15,8 @@ import schedule.repository.CommentRepository;
 import schedule.repository.ScheduleRepository;
 import schedule.repository.ScheduleUserRepository;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class CommentService {
@@ -43,5 +45,26 @@ public class CommentService {
                 savedComment.getCreatedAt(),
                 savedComment.getModifiedAt()
         );
+
     }
+    // 해당글 댓글 전체조회
+    @Transactional(readOnly = true)
+    public List<CommentCreateResponseDto> getAllComments(Long scheduleId) {
+        Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow
+                (() -> new ServiceException(HttpStatus.NOT_FOUND,"없는 일정 입니다."));
+        List<Comment> comments = commentRepository.findBySchedule_Id(scheduleId);
+        List<CommentCreateResponseDto> dtos = comments.stream()
+                .map(commentEntity -> new CommentCreateResponseDto(
+                        commentEntity.getId(),
+                        commentEntity.getUser().getUserId(),
+                        scheduleId,
+                        commentEntity.getComment(),
+                        commentEntity.getCreatedAt(),
+                        commentEntity.getModifiedAt()
+
+                ))
+                .toList();
+        return dtos;
+    }
+
 }
