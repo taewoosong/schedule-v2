@@ -6,9 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import schedule.config.PasswordEncoder;
 import schedule.dto.*;
+import schedule.entity.Comment;
 import schedule.entity.Schedule;
 import schedule.entity.User;
 import schedule.exception.ServiceException;
+import schedule.repository.CommentRepository;
 import schedule.repository.ScheduleRepository;
 import schedule.repository.ScheduleUserRepository;
 
@@ -20,6 +22,7 @@ public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
     private final ScheduleUserRepository scheduleUserRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CommentRepository commentRepository;
 
     // 일정생성
     @Transactional
@@ -125,6 +128,8 @@ public class ScheduleService {
         if(!passwordEncoder.matches(request.getPassword(), schedule.getPassword())){
             throw new ServiceException(HttpStatus.FORBIDDEN,"비밀번호가 일치하지 않습니다.");
         }
+        List<Comment> commentList = commentRepository.findBySchedule_Id(id);
+        commentRepository.deleteAll(commentList);
         scheduleRepository.deleteById(id);
     }
 }
