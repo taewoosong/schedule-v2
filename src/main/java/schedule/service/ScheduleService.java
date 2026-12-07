@@ -1,6 +1,10 @@
 package schedule.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -131,5 +135,25 @@ public class ScheduleService {
         List<Comment> commentList = commentRepository.findBySchedule_Id(id);
         commentRepository.deleteAll(commentList);
         scheduleRepository.deleteById(id);
+    }
+
+    //페이지 조회
+    @Transactional(readOnly = true)
+    public Page<SchedulePageResponseDto> findAllSchedules(Long userId, int page, int size) {
+        // 페이징 및 정렬조건 생성
+        Pageable pageSort = PageRequest.of(
+                page, size, Sort.Direction.DESC, "modifiedAt");
+        // 페이징 조건에 맞는 일정 조회
+        Page<Schedule> schedules = scheduleRepository.findByUser_UserId(userId, pageSort);
+        // page의 map 을 활용하여 DTO 변환
+        Page<SchedulePageResponseDto> dtos = schedules.map(pageEntity -> new SchedulePageResponseDto(
+                pageEntity.getTitle(),
+                pageEntity.getContent(),
+                commentRepository.countBySchedule_Id(pageEntity.getId()),
+                pageEntity.getCreatedAt(),
+                pageEntity.getModifiedAt(),
+                pageEntity.getUser().getUserName()
+        ));
+        return dtos;
     }
 }

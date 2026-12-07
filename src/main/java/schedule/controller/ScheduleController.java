@@ -3,6 +3,7 @@ package schedule.controller;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,11 +34,19 @@ public class ScheduleController {
 
     // 전체조회
     @GetMapping("/schedules")
-    public ResponseEntity<List<ScheduleReadResponseDto>> getAllSchedules(@SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
+    public ResponseEntity<Page<SchedulePageResponseDto>> getAllSchedules(
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10")int size,
+            @SessionAttribute(name ="loginUser", required = false) SessionUser sessionUser){
         if(sessionUser == null){
             throw new ServiceException(HttpStatus.UNAUTHORIZED,"로그인이 필요합니다.");
         }
-        List<ScheduleReadResponseDto> scheduleReadResponseDto = scheduleService.findAllSchedules(sessionUser.getUserId());
+        if(page < 0){
+            throw new ServiceException(HttpStatus.BAD_REQUEST,"페이지 번호는 0 이상이어야 합니다.");
+        }
+        if(size < 1){
+            throw new ServiceException(HttpStatus.BAD_REQUEST,"페이지 크기는 1 이상이어야 합니다.");
+        }
+        Page<SchedulePageResponseDto> scheduleReadResponseDto = scheduleService.findAllSchedules(sessionUser.getUserId(), page , size);
         return ResponseEntity.status(HttpStatus.OK).body(scheduleReadResponseDto);
     }
 
