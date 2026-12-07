@@ -9,6 +9,10 @@ import java.util.List;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
     List<Comment> findBySchedule_Id(Long Id);
+    List<Comment> findByUser_UserId(Long userId);
+    List<Comment> findBySchedule_User_UserId(Long userId);
 
     Long user(User user);
+
 }
+

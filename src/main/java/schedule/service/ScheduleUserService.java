@@ -6,9 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import schedule.config.PasswordEncoder;
 import schedule.dto.*;
+import schedule.entity.Comment;
 import schedule.entity.Schedule;
 import schedule.entity.User;
 import schedule.exception.ServiceException;
+import schedule.repository.CommentRepository;
 import schedule.repository.ScheduleRepository;
 import schedule.repository.ScheduleUserRepository;
 
@@ -20,6 +22,7 @@ public class ScheduleUserService {
     private final ScheduleUserRepository scheduleUserRepository;
     private final ScheduleRepository scheduleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CommentRepository commentRepository;
 
 
     // 유저생성
@@ -104,6 +107,10 @@ public class ScheduleUserService {
         if(!userId.equals(loginUserId)){
             throw new ServiceException(HttpStatus.FORBIDDEN,"삭제 권한이 없습니다.");
         }
+        List<Comment> deleteUsersComment = commentRepository.findByUser_UserId(userId);
+        commentRepository.deleteAll(deleteUsersComment);
+        List<Comment> scheduleComments = commentRepository.findBySchedule_User_UserId(userId);
+        commentRepository.deleteAll(scheduleComments);
         List<Schedule> deleteUsersContent = scheduleRepository.findByUser_UserId(userId);
         scheduleRepository.deleteAll(deleteUsersContent);
         scheduleUserRepository.deleteById(userId);
